@@ -1,0 +1,34 @@
+name: Build MyKeyGate dylib
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Compile iOS arm64 dylib
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          xcrun --sdk iphoneos clang \
+            -arch arm64 \
+            -isysroot "$SDK" \
+            -miphoneos-version-min=13.0 \
+            -dynamiclib \
+            -fobjc-arc \
+            -framework UIKit \
+            -framework Foundation \
+            -install_name @executable_path/Frameworks/MyKeyGate.dylib \
+            -o MyKeyGate.dylib \
+            MyKeyGate.m
+
+      - name: Upload dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyKeyGate
+          path: MyKeyGate.dylib
